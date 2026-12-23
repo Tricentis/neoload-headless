@@ -1,0 +1,113 @@
+# RealBrowser example. In Chromium, opens demowebshop.tricentis.com, then searches for "science".
+#   neoload checkvu --output .neoload-design/runs/RealBrowserWebShop/checkvu-output projects/real-browser-example/real-browser-web-shop.yaml
+
+schemaVersion: "3.1"
+$schema: https://raw.githubusercontent.com/Neotys-Labs/neoload-models/refs/heads/v3/schemas/v3.1/as-code.schema.json
+name: RealBrowserWebShop
+user_paths:
+- name: WebShopSearch
+  actions:
+    steps:
+    - try_catch:
+        name: try
+        try:
+          steps:
+          - transaction:
+              name: Home
+              steps:
+              - browser_open:
+                  parameters:
+                  - name: browser
+                    value: chromium
+                  - name: resolution
+                    value: 1920x1080
+                  - name: locale
+                    value: fr-FR
+                  - name: timezone
+                    value: Europe/Paris
+                  - name: userAgent
+                    value: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36\
+                      \ (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+              - browser_capture_requests:
+                  parameters:
+                  - name: url
+                    value: https://demowebshop.tricentis.com/catalog/searchtermautocomplete
+                  - name: resourceType
+                    value: image
+                  - name: resourceType
+                    value: script
+                  - name: resourceType
+                    value: stylesheet
+                  - name: resourceType
+                    value: document
+              - browser_capture_web_vitals:
+                  parameters:
+                  - name: url
+                    value: https://demowebshop.tricentis.com/
+              - browser_navigate:
+                  parameters:
+                  - name: url
+                    value: https://demowebshop.tricentis.com/
+              - browser_wait_selector:
+                  name: Wait for home page
+                  parameters:
+                  - name: selector
+                    value: .home-page-product-grid
+          - transaction:
+              name: Search
+              steps:
+              - think_time:
+                  value: 8s109ms
+              - browser_type:
+                  name: "Type on text input: q"
+                  parameters:
+                  - name: selector
+                    value: "#small-searchterms"
+                  - name: selector
+                    value: "[name=\"q\"]"
+                  - name: selector
+                    value: form > input:nth-child(2)
+                  - name: text
+                    value: science
+                  - name: delay
+                    value: "100"
+              - think_time:
+                  value: 2s687ms
+              - browser_click:
+                  parameters:
+                  - name: selector
+                    value: "internal:role=button[name=\"Search\"i]"
+                  - name: selector
+                    value: "[type=\"submit\"]"
+                  - name: selector
+                    value: form > input:nth-child(3)
+                  - name: waitForNavigation.url
+                    value: .*
+              - browser_wait_selector:
+                  name: Wait for search results
+                  parameters:
+                  - name: selector
+                    value: .search-results .product-item
+              - think_time:
+                  value: 4s830ms
+    - browser_close
+  end:
+    steps:
+    - browser_close:
+        parameters:
+        - name: ignoreErrors
+          value: "true"
+
+populations:
+- name: SearchUsers
+  user_paths:
+  - name: WebShopSearch
+    distribution: 100%
+
+scenarios:
+- name: smoke
+  populations:
+  - name: SearchUsers
+    constant_load:
+      users: 1
+      duration: 1m

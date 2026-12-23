@@ -1,0 +1,45 @@
+# Simple project to validate that the Check VU runs successfully for docs/setup.md. Target is demowebshop.tricentis.com.
+#   neoload checkvu --output .neoload-design/runs/helloWorld/checkvu-output projects/hello-world/hello-world.yaml
+
+schemaVersion: "3.1"
+$schema: https://raw.githubusercontent.com/Neotys-Labs/neoload-models/refs/heads/v3/schemas/v3.1/as-code.schema.json
+name: helloWorld
+
+servers:
+- name: demowebshop
+  host: demowebshop.tricentis.com
+  scheme: https
+
+user_paths:
+- name: Hello
+  actions:
+    steps:
+    - transaction:
+        name: Open the home page
+        steps:
+        - web_page:
+            name: Home page
+            think_time:
+              value: 1s
+            steps:
+            - request:
+                server: demowebshop
+                url: /
+                method: GET
+                content_assertions:
+                # A HTTP success code does not prove anything : we check that the page has the expected content. Each path deserves at least one assertion.
+                - contains: Welcome to our store
+
+populations:
+- name: Users
+  user_paths:
+  - name: Hello
+    distribution: 100%
+
+scenarios:
+- name: smoke
+  populations:
+  - name: Users
+    constant_load:
+      users: 1
+      duration: 1m
